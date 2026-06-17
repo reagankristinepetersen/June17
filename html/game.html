@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quantum Courier Simulator</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: radial-gradient(circle at top, #1b1b2f, #0f0f1a);
+        color: #e6e6e6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 700px;
+        background: #22223b;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,255,255,0.2);
+    }
+
+    h1 {
+        text-align: center;
+        color: #4cc9f0;
+    }
+
+    #log {
+        height: 280px;
+        overflow-y: auto;
+        background: #111;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 8px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        background: #4cc9f0;
+        color: #000;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #3aa7cc;
+    }
+
+    .danger {
+        background: #ff4d6d;
+        color: white;
+    }
+
+    .good {
+        background: #80ed99;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🚚 Quantum Courier Simulator</h1>
+
+    <div class="stats">
+        <div>Energy: <span id="energy">100</span></div>
+        <div>Credits: <span id="credits">0</span></div>
+        <div>Packages: <span id="packages">0</span></div>
+    </div>
+
+    <div id="log">Welcome, Courier. Press “Start Mission”.</div>
+
+    <button onclick="startMission()">Start Mission</button>
+    <button onclick="takeRisk()" class="danger">Take Risky Shortcut</button>
+    <button onclick="rest()" class="good">Rest (+Energy)</button>
+</div>
+
+<script>
+let energy = 100;
+let credits = 0;
+let packages = 0;
+let missionActive = false;
+
+const log = (msg) => {
+    const logBox = document.getElementById("log");
+    logBox.innerHTML += "<br>" + msg;
+    logBox.scrollTop = logBox.scrollHeight;
+};
+
+function updateStats() {
+    document.getElementById("energy").innerText = energy;
+    document.getElementById("credits").innerText = credits;
+    document.getElementById("packages").innerText = packages;
+}
+
+function startMission() {
+    if (energy <= 0) {
+        log("❌ You are too exhausted to start a mission.");
+        return;
+    }
+
+    missionActive = true;
+    let destination = ["Neo-Tokyo", "Mars Colony", "Sky District", "Undergrid"][Math.floor(Math.random()*4)];
+    let reward = Math.floor(Math.random()*50) + 20;
+
+    log(`📦 New mission: Deliver package to ${destination}. Reward: ${reward} credits.`);
+
+    let event = Math.random();
+
+    if (event < 0.3) {
+        log("⚡ Quantum storm slows you down. Energy -20.");
+        energy -= 20;
+    } else if (event < 0.6) {
+        log("🕶️ Bandits attempted interception! You escaped but lost energy.");
+        energy -= 15;
+    } else {
+        log("🚀 Smooth route. Bonus efficiency gained!");
+        credits += 10;
+    }
+
+    if (energy <= 0) {
+        log("💀 You collapsed mid-mission...");
+        energy = 0;
+    } else {
+        credits += reward;
+        packages += 1;
+        energy -= 10;
+        log("✅ Delivery complete!");
+    }
+
+    updateStats();
+}
+
+function takeRisk() {
+    if (!missionActive) {
+        log("⚠️ Start a mission first.");
+        return;
+    }
+
+    let chance = Math.random();
+
+    if (chance > 0.5) {
+        log("⚡ Shortcut worked! Bonus credits gained.");
+        credits += 30;
+    } else {
+        log("💥 Shortcut failed! Severe energy loss.");
+        energy -= 30;
+    }
+
+    updateStats();
+}
+
+function rest() {
+    energy += 25;
+    if (energy > 100) energy = 100;
+    log("🛌 You rest and recover energy.");
+    updateStats();
+}
+</script>
+
+</body>
+</html>
